@@ -6,29 +6,23 @@ fn main() {
     let mut stdout = io::stdout();
     let mut input = String::new();
 
-    let valid_commands = ["exit", "echo", "type"];
-
     loop {
         print!("$ ");
         stdout.flush().unwrap();
 
         // Wait for user input
         stdin.read_line(&mut input).unwrap();
+        let command: Vec<_> = input.trim().split(' ').collect();
 
-        match input.trim() {
-            "exit 0" => std::process::exit(0),
-            input if input.starts_with("echo") => println!("{}", &input[5..]),
-            input if input.starts_with("type") => {
-                if valid_commands.iter().any(|&e| &input[5..] == e) {
-                    println!("{} is a shell builtin", &input[5..])
-                } else {
-                    println!("{}: not found", &input[5..])
-                }
-            },
-            &_ => {
-                println!("{}: command not found", input.trim());
-            }
-        }
+        match command[..] {
+            ["exit", code] => std::process::exit(code.parse::<i32>().unwrap()),
+            ["echo", ..] => println!("{}", command[1..].join(" ")),
+            ["type", ..] => match command[1] {
+                "exit" | "echo" | "type" => println!("{} is a shell builtin", command[1]),
+                _ => println!("{}: not found", command[1]),
+            }, 
+            _ => println!("{}: command not found", input.trim()),
+        };
         input.clear();
     }
 }
