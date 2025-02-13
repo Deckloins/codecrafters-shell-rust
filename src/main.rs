@@ -2,14 +2,23 @@
 use std::io::{self, Write};
 
 fn main() {
+    let stdin = io::stdin();
+    let mut stdout = io::stdout();
+    let mut input = String::new();
+
     loop {
         print!("$ ");
-        io::stdout().flush().unwrap();
+        stdout.flush().unwrap();
 
         // Wait for user input
-        let stdin = io::stdin();
-        let mut input = String::new();
         stdin.read_line(&mut input).unwrap();
-        println!("{}: command not found", input.trim())
+
+        match input.trim() {
+            "exit 0" => std::process::exit(0),
+            &_ => {
+                println!("{}: command not found", input.trim());
+            }
+        }
+        input.clear();
     }
 }
